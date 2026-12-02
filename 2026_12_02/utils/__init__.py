@@ -1,5 +1,1 @@
-def add(a, b):
-    return a + b
-
-def multiply(a, b):
-    return a * b
+from .num import add, subtract, PI

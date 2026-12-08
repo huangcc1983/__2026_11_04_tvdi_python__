@@ -43,4 +43,7 @@ https://www.youtube.com/watch?v=iNnPCN-AlIE
 ## 2026_12_02_上午
 https://www.youtube.com/watch?v=GwAae5Vu-sw
 
+## 2026_12_02_下午
+https://youtube.com/live/Cdyxp0lX8EA
+
 ---

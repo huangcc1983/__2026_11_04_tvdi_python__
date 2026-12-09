@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>終端機 AI 開發入門工作坊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest-green: #2d4a2b;
+      --forest-deep: #1E341D;
+      --forest-bar: #213820;
+      --forest-sage: #7d8471;
+      --forest-olive: #a4ac86;
+      --forest-ivory: #faf9f6;
+
+      --bg-canvas: var(--forest-ivory);
+      --bg-surface: #FFFFFF;
+      --ink-primary: var(--forest-green);
+      --ink-secondary: #4E5B4B;
+      --link-accent: #355E33;
+      --accent-cobalt: var(--forest-green);
+      --accent-cobalt-hover: var(--forest-deep);
+      --terminal-bg: var(--forest-green);
+      --terminal-bar: var(--forest-bar);
+      --terminal-border: #426240;
+      --terminal-ink: var(--forest-ivory);
+      --terminal-muted: #B8C4B4;
+      --terminal-teal: #B7E4C7;
+      --terminal-amber: #E8C97F;
+      --terminal-diff-add-bg: rgba(183, 228, 199, 0.14);
+      --terminal-diff-del-bg: rgba(244, 180, 168, 0.16);
+      --terminal-diff-del: #F4B4A8;
+      --rule: #DCDFD5;
+      --command-bg: rgba(164, 172, 134, 0.22);
+      --error-ink: #B3261E;
+
+      --font-serif: "FreeSerif", "Noto Serif TC", Georgia, serif;
+      --font-sans: "FreeSans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --container-max: 1180px;
+      --gutter: clamp(1.25rem, 4vw, 3rem);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      font-size: 1.0625rem;
+      line-height: 1.82;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+    }
+
+    h1, h2, h3, p, ul, ol, dl, dt, dd, figure {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent-cobalt);
+      color: #FFFFFF;
+      padding: 0.65rem 1rem;
+      z-index: 100;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+    }
+
+    .container {
+      width: min(100%, calc(var(--container-max) + var(--gutter) * 2));
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Header */
+    .site-header {
+      border-bottom: 1px solid var(--rule);
+      background-color: var(--bg-canvas);
+      position: relative;
+    }
+
+    .site-header::before {
+      content: "";
+      display: block;
+      height: 4px;
+      background: linear-gradient(90deg, var(--forest-green) 0%, var(--forest-sage) 55%, var(--forest-olive) 100%);
+    }
+
+    .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      min-height: 4.5rem;
+    }
+
+    .site-brand {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2.5vw, 2.25rem);
+      flex-wrap: wrap;
+    }
+
+    .site-nav a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding-block: 0.35rem;
+      border-bottom: 1px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .site-nav a:hover {
+      color: var(--ink-primary);
+      border-bottom-color: var(--ink-primary);
+    }
+
+    /* Hero */
+    .hero-section {
+      padding-block: clamp(4rem, 8vw, 6.5rem);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .hero-grid > *,
+    .stage-row > *,
+    .faq-grid > * {
+      min-width: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 5vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      max-width: 11.5ch;
+    }
+
+    .hero-lead {
+      margin-top: 1.75rem;
+      max-width: 34em;
+      color: var(--ink-secondary);
+    }
+
+    .hero-actions {
+      margin-top: 2.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem 1.75rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0.75rem 1.65rem;
+      border: 1px solid var(--accent-cobalt);
+      background-color: var(--accent-cobalt);
+      color: var(--forest-ivory);
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-cobalt-hover);
+      border-color: var(--accent-cobalt-hover);
+    }
+
+    .link-secondary {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-decoration: none;
+      padding-block: 0.35rem;
+      border-bottom: 1.5px solid var(--ink-primary);
+    }
+
+    .link-secondary:hover {
+      color: var(--link-accent);
+      border-bottom-color: var(--link-accent);
+    }
+
+    .hero-specs {
+      margin-top: 3rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 2rem;
+      max-width: 34em;
+    }
+
+    .spec-item:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .spec-item dt {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .spec-item dd {
+      margin-top: 0.2rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    /* Interactive Terminal Workbench */
+    .terminal-workbench {
+      background-color: var(--terminal-bg);
+      color: var(--terminal-ink);
+      border: 1px solid var(--terminal-border);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .terminal-header {
+      background-color: var(--terminal-bar);
+      border-bottom: 1px solid var(--terminal-border);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .terminal-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .terminal-tab {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--terminal-muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .terminal-tab:hover {
+      color: var(--terminal-ink);
+    }
+
+    .terminal-tab[aria-selected="true"] {
+      color: var(--forest-ivory);
+      background-color: #385A35;
+      border-color: var(--forest-olive);
+    }
+
+    .terminal-tab:focus-visible,
+    .terminal-replay:focus-visible {
+      outline-color: var(--forest-olive);
+      outline-offset: 2px;
+    }
+
+    .terminal-replay {
+      appearance: none;
+      background: transparent;
+      border: 1px solid #496D47;
+      color: var(--terminal-muted);
+      padding: 0.3rem 0.7rem;
+      border-radius: 5px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+
+    .terminal-replay:hover {
+      color: var(--terminal-ink);
+      border-color: var(--forest-olive);
+    }
+
+    .terminal-body {
+      padding: 1.25rem 1.35rem 1.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.845rem;
+      line-height: 1.72;
+      overflow-x: auto;
+      min-height: 24.5rem;
+    }
+
+    .terminal-panel[hidden] {
+      display: none;
+    }
+
+    .term-line {
+      display: block;
+      white-space: pre;
+      padding: 0.1rem 0.45rem;
+      margin-inline: -0.45rem;
+      border-radius: 3px;
+    }
+
+    .term-line.is-hidden {
+      opacity: 0;
+    }
+
+    .term-line.is-visible {
+      opacity: 1;
+      transition: opacity 150ms ease;
+    }
+
+    .term-prompt {
+      color: #D5DFB2;
+      font-weight: 500;
+    }
+
+    .term-cmd {
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    .term-muted {
+      color: var(--terminal-muted);
+    }
+
+    .term-amber {
+      color: var(--terminal-amber);
+    }
+
+    .term-teal {
+      color: var(--terminal-teal);
+    }
+
+    .term-diff-add {
+      background-color: var(--terminal-diff-add-bg);
+      color: var(--terminal-teal);
+    }
+
+    .term-diff-del {
+      background-color: var(--terminal-diff-del-bg);
+      color: var(--terminal-diff-del);
+    }
+
+    .terminal-caption {
+      border-top: 1px solid var(--terminal-border);
+      padding: 0.8rem 1.35rem;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--terminal-muted);
+      background-color: var(--forest-bar);
+    }
+
+    /* Stages Section */
+    .stages-section {
+      padding-block: clamp(4.5rem, 8vw, 6.5rem);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-header {
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+      max-width: 38em;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .section-intro {
+      margin-top: 0.9rem;
+      max-width: 34em;
+      color: var(--ink-secondary);
+    }
+
+    .stage-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 220px) minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      padding-block: clamp(2.5rem, 5vw, 3.75rem);
+      border-top: 1px solid var(--rule);
+      align-items: start;
+    }
+
+    .stage-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .stage-index-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .stage-number {
+      font-family: var(--font-serif);
+      font-size: clamp(3rem, 5vw, 4.25rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--forest-sage);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stage-duration {
+      margin-top: 0.5rem;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .stage-content-col {
+      min-width: 0;
+    }
+
+    .stage-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink-primary);
+    }
+
+    .stage-summary {
+      margin-top: 0.85rem;
+      max-width: 34em;
+      color: var(--ink-secondary);
+    }
+
+    .stage-points {
+      margin-top: 1.35rem;
+      padding-left: 1.25rem;
+      max-width: 34em;
+      list-style-type: disc;
+      display: grid;
+      gap: 0.55rem;
+      color: var(--ink-primary);
+    }
+
+    .stage-points li::marker {
+      color: var(--accent-cobalt);
+    }
+
+    .stage-command {
+      margin-top: 1.6rem;
+      padding: 0.85rem 1.1rem;
+      background-color: var(--command-bg);
+      border-left: 3px solid var(--forest-green);
+      border-radius: 0 4px 4px 0;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      width: 100%;
+      max-width: 34em;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* FAQ Section */
+    .faq-section {
+      padding-block: clamp(4.5rem, 8vw, 6.5rem);
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .faq-aside {
+      position: sticky;
+      top: 2rem;
+    }
+
+    .faq-contact {
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+      max-width: 24em;
+    }
+
+    .faq-contact a {
+      color: var(--link-accent);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .faq-list {
+      border-top: 1px solid var(--rule);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .faq-question {
+      list-style: none;
+      cursor: pointer;
+      padding-block: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink-primary);
+    }
+
+    .faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-question:hover {
+      color: var(--link-accent);
+    }
+
+    .faq-icon {
+      position: relative;
+      flex: 0 0 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+
+    .faq-icon::before,
+    .faq-icon::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      background-color: currentColor;
+      transform: translate(-50%, -50%);
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .faq-icon::before {
+      width: 14px;
+      height: 1.75px;
+    }
+
+    .faq-icon::after {
+      width: 1.75px;
+      height: 14px;
+    }
+
+    .faq-item[open] .faq-icon::after {
+      transform: translate(-50%, -50%) rotate(90deg);
+      opacity: 0;
+    }
+
+    .faq-answer {
+      padding-bottom: 1.5rem;
+      max-width: 34em;
+      color: var(--ink-secondary);
+    }
+
+    /* Closing CTA Section */
+    .closing-section {
+      background-color: var(--terminal-bg);
+      color: var(--terminal-ink);
+      padding-block: clamp(4.5rem, 8vw, 6.25rem);
+    }
+
+    .closing-inner {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .closing-copy {
+      max-width: 34em;
+    }
+
+    .closing-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--forest-ivory);
+    }
+
+    .closing-desc {
+      margin-top: 1rem;
+      color: #D7DFD2;
+    }
+
+    .closing-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .closing-section .btn-primary {
+      background-color: var(--forest-olive);
+      border-color: var(--forest-olive);
+      color: var(--forest-deep);
+      font-weight: 700;
+    }
+
+    .closing-section .btn-primary:hover {
+      background-color: var(--forest-ivory);
+      border-color: var(--forest-ivory);
+      color: var(--forest-green);
+    }
+
+    .closing-section .btn-primary:focus-visible {
+      outline-color: var(--forest-ivory);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: var(--terminal-bar);
+      color: var(--terminal-muted);
+      border-top: 1px solid var(--terminal-border);
+      padding-block: 1.5rem;
+      font-size: 0.875rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Native Dialog */
+    dialog.booking-dialog {
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 0;
+      width: min(92vw, 30rem);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 24px 60px rgba(30, 52, 29, 0.24);
+    }
+
+    dialog.booking-dialog::backdrop {
+      background: rgba(30, 52, 29, 0.58);
+    }
+
+    .dialog-inner {
+      padding: 1.75rem;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .dialog-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .dialog-subtitle {
+      margin-top: 0.35rem;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .dialog-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 4px;
+      width: 2.25rem;
+      height: 2.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .dialog-close:hover {
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+    }
+
+    .booking-form {
+      margin-top: 1.35rem;
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .field-group label {
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid #B9C2B3;
+      border-radius: 4px;
+      background-color: var(--bg-surface);
+      font-size: 1rem;
+    }
+
+    .field-group input[aria-invalid="true"] {
+      border-color: var(--error-ink);
+    }
+
+    .field-error {
+      font-size: 0.875rem;
+      color: var(--error-ink);
+      min-height: 1.25rem;
+    }
+
+    .dialog-actions {
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      padding: 0.65rem 1.2rem;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink-primary);
+      border-color: var(--ink-primary);
+    }
+
+    .booking-success {
+      margin-top: 1.35rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .booking-success[hidden],
+    .booking-form[hidden] {
+      display: none;
+    }
+
+    .booking-summary-box {
+      padding: 1rem 1.15rem;
+      background-color: var(--bg-canvas);
+      border-left: 3px solid var(--accent-cobalt);
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .faq-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .hero-title {
+        max-width: none;
+      }
+
+      .faq-aside {
+        position: static;
+      }
+
+      .stage-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.1rem;
+      }
+
+      .stage-index-col {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 1rem;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .site-header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding-block: 0.85rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.15rem, 8.5vw, 2.75rem);
+      }
+
+      .hero-specs {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .terminal-body {
+        padding: 1rem;
+        font-size: 0.78rem;
+        min-height: 21.5rem;
+      }
+
+      .terminal-header {
+        padding: 0.65rem 0.75rem;
+      }
+
+      .terminal-tab {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.8125rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .term-line.is-visible,
+      .faq-icon::before,
+      .faq-icon::after,
+      .site-nav a,
+      .btn-primary,
+      .terminal-tab,
+      .terminal-replay {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="site-brand" href="#">終端機 AI 開發入門工作坊</a>
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="#stages">三個學習階段</a>
+        <a href="#faq">常見問題</a>
+        <a href="#register">報名課程</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div>
+          <h1 id="hero-heading" class="hero-title">終端機 AI 開發入門工作坊</h1>
+          <p class="hero-lead">
+            把 AI 協作從瀏覽器聊天視窗帶回你的專案目錄。一天六小時，帶你用終端機代理直接讀取程式碼、套用團隊規範，並自動跑完測試驗證。
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" data-open-booking>報名這場工作坊</button>
+            <a class="link-secondary" href="#stages">查看課程內容</a>
+          </div>
+
+          <dl class="hero-specs">
+            <div class="spec-item">
+              <dt>課程時間</dt>
+              <dd>一日實體實作，共六小時</dd>
+            </div>
+            <div class="spec-item">
+              <dt>上課形式</dt>
+              <dd>自備筆電，現場分組演練</dd>
+            </div>
+            <div class="spec-item">
+              <dt>適合對象</dt>
+              <dd>想減少來回複製貼上、建立穩定 AI 開發流程的工程師與學習者</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="terminal-workbench" aria-label="終端機工作流示範">
+          <div class="terminal-header">
+            <div class="terminal-tabs" role="tablist" aria-label="切換示範階段">
+              <button type="button" class="terminal-tab" role="tab" id="tab-inspect" aria-selected="true" aria-controls="panel-inspect">1 檢視專案</button>
+              <button type="button" class="terminal-tab" role="tab" id="tab-rules" aria-selected="false" aria-controls="panel-rules" tabindex="-1">2 套用規則</button>
+              <button type="button" class="terminal-tab" role="tab" id="tab-verify" aria-selected="false" aria-controls="panel-verify" tabindex="-1">3 自動驗證</button>
+            </div>
+            <button type="button" class="terminal-replay" id="replay-terminal">重播步驟</button>
+          </div>
+
+          <div class="terminal-body">
+            <div id="panel-inspect" class="terminal-panel" role="tabpanel" aria-labelledby="tab-inspect">
+              <span class="term-line"><span class="term-prompt">~/workshop-app $</span> <span class="term-cmd">ai "檢查結帳模組為何在折扣為 0 時報錯"</span></span>
+              <span class="term-line term-muted">正在掃描專案結構... 讀取 src/pricing.py (68 行)</span>
+              <span class="term-line term-muted">正在讀取 tests/test_pricing.py (42 行)</span>
+              <span class="term-line"> </span>
+              <span class="term-line term-amber">找到問題：src/pricing.py 第 24 行</span>
+              <span class="term-line term-diff-del">-   if not discount:</span>
+              <span class="term-line term-diff-del">-       raise ValueError("缺少折扣參數")</span>
+              <span class="term-line term-diff-add">+   if discount is None:</span>
+              <span class="term-line term-diff-add">+       raise ValueError("缺少折扣參數")</span>
+              <span class="term-line"> </span>
+              <span class="term-line term-muted">說明：原本將 0 視為 False，改為只攔截 None。</span>
+              <span class="term-line term-teal">等待確認：是否套用這段修改？ [y/n]</span>
+            </div>
+
+            <div id="panel-rules" class="terminal-panel" role="tabpanel" aria-labelledby="tab-rules" hidden>
+              <span class="term-line"><span class="term-prompt">~/workshop-app $</span> <span class="term-cmd">cat AGENTS.md</span></span>
+              <span class="term-line term-muted">1. 一律使用 uv run 執行測試與 Python 指令</span>
+              <span class="term-line term-muted">2. 函式需補齊型別標註與簡潔中文註解</span>
+              <span class="term-line term-muted">3. 修改前先確認相關測試檔案位置</span>
+              <span class="term-line"> </span>
+              <span class="term-line"><span class="term-prompt">~/workshop-app $</span> <span class="term-cmd">ai "為折扣為 0 的情境補上單元測試"</span></span>
+              <span class="term-line term-amber">已載入專案規範：AGENTS.md</span>
+              <span class="term-line term-diff-add">+ def test_zero_discount_returns_original_price() -> None:</span>
+              <span class="term-line term-diff-add">+     assert apply_discount(1200, discount=0) == 1200</span>
+              <span class="term-line"> </span>
+              <span class="term-line term-teal">已寫入 tests/test_pricing.py（符合型別與命名規範）</span>
+            </div>
+
+            <div id="panel-verify" class="terminal-panel" role="tabpanel" aria-labelledby="tab-verify" hidden>
+              <span class="term-line"><span class="term-prompt">~/workshop-app $</span> <span class="term-cmd">uv run pytest -q</span></span>
+              <span class="term-line term-muted">collecting ... 14 items</span>
+              <span class="term-line term-teal">..............                                           [100%]</span>
+              <span class="term-line term-teal">14 passed in 0.38s</span>
+              <span class="term-line"> </span>
+              <span class="term-line"><span class="term-prompt">~/workshop-app $</span> <span class="term-cmd">git diff --stat</span></span>
+              <span class="term-line"> src/pricing.py       | 2 +-</span>
+              <span class="term-line"> tests/test_pricing.py | 4 ++++</span>
+              <span class="term-line term-muted"> 2 files changed, 5 insertions(+), 1 deletion(-)</span>
+              <span class="term-line"> </span>
+              <span class="term-line term-teal">驗證完成：變更範圍乾淨，可直接提交版本紀錄。</span>
+            </div>
+          </div>
+
+          <div class="terminal-caption" id="terminal-caption">
+            步驟 1：直接在專案資料夾提問，AI 會先讀取相關檔案並列出差異，由你確認後才改寫程式。
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="stages" class="stages-section" aria-labelledby="stages-heading">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="stages-heading" class="section-title">三個學習階段</h2>
+          <p class="section-intro">
+            整天課程依照真實工作流推進。從認識專案目錄出發，建立團隊規範，最後完成可自動驗證的開發閉環。
+          </p>
+        </header>
+
+        <ol class="stage-list">
+          <li class="stage-row">
+            <div class="stage-index-col">
+              <span class="stage-number" aria-hidden="true">1</span>
+              <span class="stage-duration">第一階段，兩小時</span>
+            </div>
+            <div class="stage-content-col">
+              <h3 class="stage-heading">建立專案上下文與終端機協作</h3>
+              <p class="stage-summary">
+                不再把程式碼一段一段貼進網頁視窗。你會學會在終端機啟動 AI 代理，精準限定它能讀取的檔案範圍，並看懂每一筆修改背後的理由。
+              </p>
+              <ul class="stage-points">
+                <li>比較網頁聊天與終端機代理在上下文完整度上的差異</li>
+                <li>設定工具權限與確認機制，避免誤刪檔案或執行危險指令</li>
+                <li>在核准修改前，使用版本差異檢視檢查每一行改動</li>
+              </ul>
+              <pre class="stage-command"><code>ai "解釋這份專案的目錄結構，並列出目前未通過的測試"</code></pre>
+            </div>
+          </li>
+
+          <li class="stage-row">
+            <div class="stage-index-col">
+              <span class="stage-number" aria-hidden="true">2</span>
+              <span class="stage-duration">第二階段，兩小時</span>
+            </div>
+            <div class="stage-content-col">
+              <h3 class="stage-heading">撰寫專案規則與可重複技能</h3>
+              <p class="stage-summary">
+                把你每天重複提醒 AI 的偏好寫進專案設定檔。不論誰打開這份程式碼庫，AI 都會遵守同樣的套件管理工具、格式與測試慣例。
+              </p>
+              <ul class="stage-points">
+                <li>撰寫清晰簡潔的專案規範檔，定義技術棧與禁止事項</li>
+                <li>將常見任務拆解成可重複呼叫的技能模組與檢查清單</li>
+                <li>實際演練調整規則前後的產出差異，消除常見幻覺錯誤</li>
+              </ul>
+              <pre class="stage-command"><code>ls .agents/skills/  # 載入專案專屬的審閱與測試技能</code></pre>
+            </div>
+          </li>
+
+          <li class="stage-row">
+            <div class="stage-index-col">
+              <span class="stage-number" aria-hidden="true">3</span>
+              <span class="stage-duration">第三階段，兩小時</span>
+            </div>
+            <div class="stage-content-col">
+              <h3 class="stage-heading">自動化執行、測試與除錯閉環</h3>
+              <p class="stage-summary">
+                讓終端機 AI 自己跑測試、讀懂錯誤訊息並迭代修正，直到所有檢查都通過，最後整理出清楚乾淨的版本提交說明。
+              </p>
+              <ul class="stage-points">
+                <li>串接自動測試與靜態檢查指令，建立「修改後立即驗證」習慣</li>
+                <li>當測試失敗時，引導 AI 拆解錯誤堆疊而非盲目重寫</li>
+                <li>完成實戰微專案，帶走一套可直接套用在日常工作的設定範本</li>
+              </ul>
+              <pre class="stage-command"><code>uv run pytest &amp;&amp; git status -s</code></pre>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-heading">
+      <div class="container faq-grid">
+        <div class="faq-aside">
+          <h2 id="faq-heading" class="section-title">常見問題</h2>
+          <p class="faq-contact">
+            若你的問題不在以下列表，歡迎來信詢問：<br>
+            <a href="mailto:workshop@example.org">workshop@example.org</a>
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-question">
+              <span>平常很少用終端機指令，這堂課會不會跟不上？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>不會。這堂課是為入門者設計的，現場只會用到切換資料夾、檢視檔案與執行測試等五個以內的基礎指令，教材也會附上一頁式對照表讓你隨時查閱。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>Windows 與 macOS 筆電都能順利操作嗎？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>可以。課前三天我們會寄出環境安裝檢查清單，Windows 使用者可使用 PowerShell，macOS 使用者使用內建終端機；開課前 30 分鐘也設有現場協助時段。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>需要提前購買付費 AI 帳號或申請 API 金鑰嗎？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>不需要先額外購買年費方案。我們會在課程中示範免費額度與課堂練習用環境的設定方式，讓你先完整體驗流程，回工作崗位後再依團隊需求選擇工具。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>這堂課和直接使用網頁版 AI 聊天視窗有什麼差別？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>網頁版需要人工複製程式碼與錯誤訊息，且容易遺漏專案設定。終端機代理能直接讀取整個資料夾、套用你的專案規範，並在改完程式後立刻跑測試驗證是否真的修好。</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-question">
+              <span>一天工作坊結束後，實際會帶走哪些成果？</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-answer">
+              <p>你會帶走一個親手完成除錯與測試的練習專案、一份可複製到自己專案的規則設定範本，以及三個立即可用的除錯與程式碼審閱工作流。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="register" class="closing-section" aria-labelledby="closing-heading">
+      <div class="container closing-inner">
+        <div class="closing-copy">
+          <h2 id="closing-heading" class="closing-title">準備好換一種方式寫程式了嗎？</h2>
+          <p class="closing-desc">
+            每梯次限額 24 位學員，確保現場每位都能完成環境設定與實作演練。完成登記後，課前通知與環境安裝指南將寄至你的信箱。
+          </p>
+        </div>
+        <div class="closing-actions">
+          <button type="button" class="btn-primary" data-open-booking>預約工作坊名額</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>終端機 AI 開發入門工作坊</span>
+      <span>台北實作場次 2026</span>
+    </div>
+  </footer>
+
+  <dialog class="booking-dialog" id="booking-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <div>
+          <h2 id="dialog-title" class="dialog-title">預約工作坊名額</h2>
+          <p class="dialog-subtitle">填寫基本資料，我們會將課前環境準備清單寄給你。</p>
+        </div>
+        <button type="button" class="dialog-close" id="close-dialog" aria-label="關閉視窗">×</button>
+      </div>
+
+      <form class="booking-form" id="booking-form" novalidate>
+        <div class="field-group">
+          <label for="applicant-name">姓名</label>
+          <input type="text" id="applicant-name" name="name" autocomplete="name" placeholder="請輸入你的姓名">
+          <span class="field-error" id="error-name" aria-live="polite"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="applicant-email">電子信箱</label>
+          <input type="email" id="applicant-email" name="email" autocomplete="email" placeholder="name@example.com">
+          <span class="field-error" id="error-email" aria-live="polite"></span>
+        </div>
+
+        <div class="field-group">
+          <label for="applicant-os">上課使用的筆電系統</label>
+          <select id="applicant-os" name="os">
+            <option value="Windows (PowerShell)">Windows (PowerShell)</option>
+            <option value="macOS (Terminal)">macOS (Terminal)</option>
+            <option value="Linux">Linux</option>
+          </select>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" id="cancel-booking">取消</button>
+          <button type="submit" class="btn-primary">送出預約</button>
+        </div>
+      </form>
+
+      <div class="booking-success" id="booking-success" hidden>
+        <p>已完成預約登記。</p>
+        <div class="booking-summary-box" id="booking-summary"></div>
+        <p>課前環境檢查指南會在開課前三天寄送至你的電子信箱。</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-primary" id="done-booking">完成並關閉</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const captions = {
+        "tab-inspect": "步驟 1：直接在專案資料夾提問，AI 會先讀取相關檔案並列出差異，由你確認後才改寫程式。",
+        "tab-rules": "步驟 2：寫好專案規範檔後，每次產出的測試函式與指令都會自動符合你的開發慣例。",
+        "tab-verify": "步驟 3：AI 執行自動化測試並檢查版本差異，確認所有驗證通過後再準備提交。"
+      };
+
+      const tabs = Array.from(document.querySelectorAll(".terminal-tab"));
+      const panels = Array.from(document.querySelectorAll(".terminal-panel"));
+      const captionEl = document.getElementById("terminal-caption");
+      const replayBtn = document.getElementById("replay-terminal");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let activeTimers = [];
+
+      function clearLineTimers() {
+        activeTimers.forEach((id) => window.clearTimeout(id));
+        activeTimers = [];
+      }
+
+      function revealPanelLines(panel, animate) {
+        clearLineTimers();
+        const lines = Array.from(panel.querySelectorAll(".term-line"));
+        if (!animate || reducedMotion) {
+          lines.forEach((line) => {
+            line.classList.remove("is-hidden");
+            line.classList.add("is-visible");
+          });
+          return;
+        }
+
+        lines.forEach((line) => {
+          line.classList.remove("is-visible");
+          line.classList.add("is-hidden");
+        });
+
+        lines.forEach((line, index) => {
+          const timerId = window.setTimeout(() => {
+            line.classList.remove("is-hidden");
+            line.classList.add("is-visible");
+          }, index * 24);
+          activeTimers.push(timerId);
+        });
+      }
+
+      function selectTab(nextTab, animateLines) {
+        tabs.forEach((tab) => {
+          const selected = tab === nextTab;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.tabIndex = selected ? 0 : -1;
+        });
+
+        const targetId = nextTab.getAttribute("aria-controls");
+        let activePanel = null;
+        panels.forEach((panel) => {
+          const isMatch = panel.id === targetId;
+          panel.hidden = !isMatch;
+          if (isMatch) {
+            activePanel = panel;
+          }
+        });
+
+        if (captionEl && captions[nextTab.id]) {
+          captionEl.textContent = captions[nextTab.id];
+        }
+
+        if (activePanel) {
+          revealPanelLines(activePanel, animateLines);
+        }
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => {
+          selectTab(tab, true);
+        });
+
+        tab.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            const next = tabs[(index + 1) % tabs.length];
+            next.focus();
+            selectTab(next, true);
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+            prev.focus();
+            selectTab(prev, true);
+          }
+        });
+      });
+
+      if (replayBtn) {
+        replayBtn.addEventListener("click", () => {
+          const currentTab = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
+          selectTab(currentTab, true);
+        });
+      }
+
+      // Single restrained reveal on initial load
+      if (panels[0]) {
+        revealPanelLines(panels[0], true);
+      }
+
+      // Booking Dialog
+      const dialog = document.getElementById("booking-dialog");
+      const openButtons = document.querySelectorAll("[data-open-booking]");
+      const closeBtn = document.getElementById("close-dialog");
+      const cancelBtn = document.getElementById("cancel-booking");
+      const doneBtn = document.getElementById("done-booking");
+      const form = document.getElementById("booking-form");
+      const successBox = document.getElementById("booking-success");
+      const summaryBox = document.getElementById("booking-summary");
+      const nameInput = document.getElementById("applicant-name");
+      const emailInput = document.getElementById("applicant-email");
+      const osSelect = document.getElementById("applicant-os");
+      const nameError = document.getElementById("error-name");
+      const emailError = document.getElementById("error-email");
+
+      function resetDialogView() {
+        form.hidden = false;
+        successBox.hidden = true;
+        nameInput.removeAttribute("aria-invalid");
+        emailInput.removeAttribute("aria-invalid");
+        nameError.textContent = "";
+        emailError.textContent = "";
+      }
+
+      openButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          resetDialogView();
+          dialog.showModal();
+          nameInput.focus();
+        });
+      });
+
+      [closeBtn, cancelBtn, doneBtn].forEach((btn) => {
+        if (btn) {
+          btn.addEventListener("click", () => dialog.close());
+        }
+      });
+
+      dialog.addEventListener("click", (event) => {
+        const rect = dialog.getBoundingClientRect();
+        const clickedOutside =
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom;
+        if (clickedOutside) {
+          dialog.close();
+        }
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        let valid = true;
+
+        const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!nameVal) {
+          nameError.textContent = "請填寫你的姓名以便登記名額。";
+          nameInput.setAttribute("aria-invalid", "true");
+          valid = false;
+        } else {
+          nameError.textContent = "";
+          nameInput.removeAttribute("aria-invalid");
+        }
+
+        if (!emailPattern.test(emailVal)) {
+          emailError.textContent = "請輸入有效的電子信箱格式，例如 name@example.com。";
+          emailInput.setAttribute("aria-invalid", "true");
+          valid = false;
+        } else {
+          emailError.textContent = "";
+          emailInput.removeAttribute("aria-invalid");
+        }
+
+        if (!valid) {
+          if (nameInput.getAttribute("aria-invalid") === "true") {
+            nameInput.focus();
+          } else {
+            emailInput.focus();
+          }
+          return;
+        }
+
+        summaryBox.textContent = "登記人：" + nameVal + "／信箱：" + emailVal + "／作業系統：" + osSelect.value;
+        form.hidden = true;
+        successBox.hidden = false;
+        doneBtn.focus();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "session-summary": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "sh ./hooks/session-summary.sh",
+        "timeout": 10
+      }
+    ]
+  }
+}

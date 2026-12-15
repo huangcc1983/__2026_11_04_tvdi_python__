@@ -1,7 +1,4 @@
 {
-<<<<<<< HEAD
-  "skills": {},
-=======
   "skills": {
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
@@ -9,8 +6,14 @@
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
       "sourceType": "github"
+    },
+    "herdr": {
+      "commit": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
+      "computedHash": "344ecec0a92a8e56ae86c2bc4cd30d94478a4fb85790e0c8de35cb7cd7ef48a9",
+      "skillPath": "skills/herdr/SKILL.md",
+      "source": "herdrdev/herdr",
+      "sourceType": "github"
     }
   },
->>>>>>> a62c49ea179a9476873b0d78cd4e5676453ae8f2
   "version": 2
 }

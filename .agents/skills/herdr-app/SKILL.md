@@ -1,11 +1,15 @@
 ---
 name: herdr-app
+<<<<<<< HEAD
 description: >-
   Drive the Herdr desktop app (`herdr-app`) window, spaces, tabs, panes, layouts,
   keybindings, settings, and mods. Use when the user asks to inspect or control the
   Herdr desktop app window, change Herdr App settings/layouts/mods/keys, take a window
   screenshot, or coordinate Herdr App with herdr-core (`hc`). Do not use for the older
   Herdr TUI (`herdr` CLI, HERDR_ENV=1).
+=======
+description: Use herdr-app to drive the Herdr Desktop window: spaces, tabs, panes, focus, layouts, mods and screenshots. Use when the user wants to change what Herdr Desktop shows.
+>>>>>>> 6a9268f574ba746e3b6f9724d697f56c62847b83
 ---
 
 # herdr-app: drive the person's window
